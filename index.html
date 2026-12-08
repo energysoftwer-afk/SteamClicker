@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SteamClicked</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --sidebar: #171d25;
+      --main: #1b2838;
+      --panel: #202f40;
+      --list: #16202d;
+      --border: #30445a;
+      --text: #d6e0e8;
+      --muted: #8f98a0;
+      --blue: #66c0f4;
+      --green: #75b900;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--main);
+      color: var(--text);
+      font: 14px Arial, Helvetica, sans-serif;
+    }
+    button, input { font: inherit; }
+    button {
+      border: 0;
+      border-radius: 4px;
+      padding: 10px 12px;
+      background: #30445a;
+      color: white;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    button:hover:not(:disabled) { background: #456b8c; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .app { display: flex; min-height: 100vh; }
+    aside {
+      width: 220px;
+      flex: 0 0 220px;
+      padding: 24px 18px 18px;
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .logo { color: var(--blue); font-size: 21px; font-weight: 700; }
+    .side-heading { margin-top: 30px; color: #c7d5e0; }
+    #count, .version { color: var(--muted); }
+    .spacer { flex: 1; }
+    .version { color: #667580; font-size: 12px; }
+    main {
+      min-width: 0;
+      flex: 1;
+      padding: 22px 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 { margin: 0; color: white; font-size: 25px; }
+    #search {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      color: white;
+      background: var(--list);
+      border: 1px solid #40566b;
+      border-radius: 5px;
+      outline: none;
+    }
+    #search:focus { border-color: var(--blue); }
+    .body { display: flex; gap: 16px; flex: 1; min-height: 400px; }
+    .game-list {
+      flex: 3;
+      min-width: 0;
+      overflow: auto;
+      background: var(--list);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      max-height: calc(100vh - 190px);
+    }
+    .game-item {
+      display: block;
+      width: 100%;
+      padding: 11px 10px;
+      text-align: left;
+      color: var(--text);
+      background: transparent;
+      border-radius: 0;
+      border-bottom: 1px solid #263747;
+    }
+    .game-item:hover { background: #263747; }
+    .game-item.selected { background: #315779; color: white; }
+    .details {
+      flex: 2;
+      min-width: 260px;
+      padding: 18px;
+      background: var(--panel);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #cover {
+      width: 100%;
+      min-height: 150px;
+      max-height: 220px;
+      object-fit: contain;
+      background: var(--list);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    #gameTitle { margin: 4px 0 0; color: white; font-size: 20px; overflow-wrap: anywhere; }
+    #appId { color: #aebdca; }
+    .details-spacer { flex: 1; min-height: 25px; }
+    #morseOutput {
+      width: 100%;
+      min-height: 115px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid #40566b;
+      border-radius: 5px;
+      background: var(--list);
+      color: var(--blue);
+      font: 16px/1.7 Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    #cover { font-size: 24px; font-weight: bold; letter-spacing: 3px; }
+    #status { color: var(--muted); min-height: 18px; }
+    @media (max-width: 760px) {
+      .app { flex-direction: column; }
+      aside { width: 100%; flex-basis: auto; min-height: auto; }
+      .side-heading { margin-top: 12px; }
+      .spacer { display: none; }
+      main { padding: 18px; }
+      .body { flex-direction: column; }
+      .game-list { max-height: 45vh; min-height: 220px; }
+      .details { min-height: 350px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="logo">STEAMCLICKED</div>
+      <div class="side-heading">UNIQUE CODE</div>
+      <div class="spacer"></div>
+      
+      <div class="version">UNIQUE CODE GENERATOR</div>
+    </aside>
+
+    <main>
+      <h1>Unique Code Generator</h1>
+      <input id="search" type="text" placeholder="Type anything to generate a unique code..." autocomplete="off">
+      <div class="body">
+        <section class="game-list" id="gameList" aria-label="Instructions" style="padding:18px;color:#aebdca;line-height:1.7">
+          Type any letters or numbers in the search box. The text is converted instantly into a unique code. No API or internet connection is needed.
+        </section>
+        <section class="details">
+          <div id="cover">MORSE CODE</div>
+          <h2 id="gameTitle">Find a Steam game</h2>
+          <div id="appId">Select a search result to generate its unique code.</div>
+          <div class="details-spacer"></div>
+          <label for="morseOutput" style="color:#aebdca">Unique Morse code</label>
+          <textarea id="morseOutput" readonly placeholder="Your Morse code will appear here"></textarea>
+          <button id="copyButton" disabled>Copy Morse code</button>
+        </section>
+      </div>
+      <div id="status" role="status">Ready</div>
+    </main>
+  </div>
+
+  <script>
+    const MORSE = {
+      A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.",
+      G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..",
+      M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.",
+      S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
+      Y: "-.--", Z: "--..",
+      0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-",
+      5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----.",
+      " ": "/"
+    };
+
+    const $ = id => document.getElementById(id);
+    const input = $("search");
+    let generatedCode = "";
+
+    function toMorse(value) {
+      return value.toUpperCase()
+        .split("")
+        .map(char => MORSE[char] || "")
+        .filter(Boolean)
+        .join(" ");
+    }
+
+    function updateCode() {
+      const value = input.value.trim();
+      generatedCode = toMorse(value);
+
+      $("gameTitle").textContent = value || "Start typing";
+      $("appId").textContent = value
+        ? "Unique code generated automatically."
+        : "Your code will appear automatically.";
+      $("morseOutput").value = generatedCode;
+      $("copyButton").disabled = !generatedCode;
+      $("cover").textContent = value ? "· · ·   — — —   · · ·" : "UNIQUE CODE";
+      $("status").textContent = value
+        ? "Unique code generated."
+        : "Ready";
+    }
+
+    input.addEventListener("input", updateCode);
+
+    $("copyButton").addEventListener("click", async () => {
+      if (!generatedCode) return;
+      try {
+        await navigator.clipboard.writeText(generatedCode);
+        $("status").textContent = "Unique code copied!";
+      } catch (_) {
+        $("morseOutput").select();
+        const copied = document.execCommand("copy");
+        $("status").textContent = copied
+          ? "Unique code copied!"
+          : "Clipboard access was blocked by the browser.";
+      }
+    });
+
+    updateCode();
+  </script>
+</body>
+</html>
